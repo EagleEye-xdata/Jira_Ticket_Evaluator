@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jira Ticket Evaluator Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Jira Ticket Evaluator</h1>
+            <p id="overall-status" class="status-badge">Awaiting Input...</p>
+        </header>
+
+        <section class="input-section">
+            <form id="eval-form">
+                <div class="form-group">
+                    <label for="ticket-input">Jira Ticket ID</label>
+                    <input type="text" id="ticket-input" required placeholder="e.g. AUTH-101">
+                </div>
+                <div class="form-group">
+                    <label for="pr-input">GitHub PR URL</label>
+                    <input type="url" id="pr-input" required placeholder="https://github.com/owner/repo/pull/1">
+                </div>
+                <button type="submit" id="run-btn">Run AI Evaluation Tracker</button>
+            </form>
+        </section>
+
+        <section class="summary-section">
+            <h2>Executive Summary</h2>
+            <p id="executive-summary">Waiting for evaluation...</p>
+            <div class="meta-info">
+                <span id="ticket-id">Ticket: N/A</span>
+                <span id="pr-url">PR: N/A</span>
+                <span id="confidence">Confidence: N/A</span>
+            </div>
+        </section>
+
+        <section id="requirements" class="requirements-section">
+            <h2>Requirements Breakdown</h2>
+            <div id="requirements-list">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+        <section id="recommendation-section" class="recommendation">
+            <h3>Recommendation</h3>
+            <p id="recommendation-text">N/A</p>
+        </section>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>

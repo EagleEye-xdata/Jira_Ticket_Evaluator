@@ -1,0 +1,13 @@
+{
+  "key": "AUTH-101",
+  "title": "Add forgot password flow",
+  "description": "Users need a way to reset their password if they forget it.",
+  "acceptance_criteria": [
+    "User receives a reset email within 30 seconds",
+    "Reset link expires after 24 hours",
+    "Invalid tokens show an error message"
+  ],
+  "type": "feature_request",
+  "priority": "high",
+  "status": "In Progress"
+}

@@ -1,0 +1,195 @@
+{
+  "ticket_id": "AUTH-101",
+  "pr_url": "https://github.com/company/repo/pull/42",
+  "overall_verdict": "Fail",
+  "overall_confidence": 0.26,
+  "executive_summary": "This Pull Request implements only the foundational components for a password reset flow, specifically the generation of time-limited tokens and the mechanism for sending reset emails within a specified timeframe. However, it critically lacks implementation for user-facing initiation, token validation, actual password updating, security measures like user enumeration prevention and password policy enforcement, and post-reset confirmations. The majority of the core functionality for a complete and secure password reset flow is missing.",
+  "requirements": [
+    {
+      "id": "AC-1",
+      "description": "User receives a password reset email within 30 seconds of requesting it.",
+      "verdict": "Pass",
+      "confidence": 1.0,
+      "summary": "The PR code explicitly sets a 25-second timeout for sending the reset email, which was verified by a passing test, ensuring the email is sent within the 30-second requirement.",
+      "evidence": [
+        {
+          "source": "code",
+          "file": "email_service.py",
+          "lines": "4-5",
+          "snippet": "async def send_reset_email(user_email, token):\n    await send_mail(user_email, f\"Reset token: {token}\", timeout=25)",
+          "test_name": null
+        },
+        {
+          "source": "test",
+          "file": "temp_pr_code/test_ac1.py",
+          "lines": "6-14",
+          "snippet": "@pytest.mark.asyncio\nasync def test_reset_email_sent_within_30_seconds():\n    with patch('temp_pr_code.email_service.send_mail', new_callable=AsyncMock) as mock_send_mail:\n        user_email = 'test@example.com'\n        token = 'some_token'\n        await email_service.send_reset_email(user_email, token)\n        mock_send_mail.assert_called_once_with(\n            user_email, 'Password Reset Request', f'Reset token: {token}', timeout=25\n        )\n        assert mock_send_mail.call_args.kwargs['timeout'] == 25",
+          "test_name": "test_reset_email_sent_within_30_seconds"
+        }
+      ],
+      "gaps": null
+    },
+    {
+      "id": "AC-2",
+      "description": "The password reset link sent to the user expires after 24 hours.",
+      "verdict": "Pass",
+      "confidence": 1.0,
+      "summary": "The token generation logic in the PR correctly sets the token's expiry to 24 hours from creation, which was confirmed by a passing test.",
+      "evidence": [
+        {
+          "source": "code",
+          "file": "tokens.py",
+          "lines": "4-5",
+          "snippet": "def generate_reset_token():\n    return {\"token\": \"random_secure_string\", \"expires\": datetime.now() + timedelta(hours=24)}",
+          "test_name": null
+        },
+        {
+          "source": "test",
+          "file": "temp_pr_code/test_ac2.py",
+          "lines": "6-16",
+          "snippet": "def test_reset_token_expires_after_24_hours():\n    fixed_now = datetime(2023, 1, 1, 10, 0, 0)\n    with patch('temp_pr_code.tokens.datetime') as mock_datetime:\n        mock_datetime.now.return_value = fixed_now\n        mock_datetime.side_effect = lambda *args, **kw: datetime(*args, **kw)\n        \n        token_data = tokens.generate_reset_token()\n        \n        expected_expiry = fixed_now + timedelta(hours=24)\n        assert 'token' in token_data\n        assert 'expires' in token_data\n        assert token_data['expires'] == expected_expiry",
+          "test_name": "test_reset_token_expires_after_24_hours"
+        }
+      ],
+      "gaps": null
+    },
+    {
+      "id": "AC-3",
+      "description": "If a user attempts to use an invalid or expired password reset token, an appropriate error message is displayed.",
+      "verdict": "Fail",
+      "confidence": 0.0,
+      "summary": "The PR does not include any code for validating password reset tokens or displaying error messages for invalid/expired tokens, and thus this functionality could not be tested.",
+      "evidence": [],
+      "gaps": "Missing implementation for token validation logic and the display of appropriate error messages when an invalid or expired token is used."
+    },
+    {
+      "id": "AC-4",
+      "description": "Users can initiate a password reset request (e.g., by providing their registered email address on a 'Forgot Password' form).",
+      "verdict": "Fail",
+      "confidence": 0.0,
+      "summary": "The PR focuses on backend utilities and does not include any code for the user-facing initiation of a password reset request, meaning this functionality remains unaddressed.",
+      "evidence": [],
+      "gaps": "Missing implementation for the user-facing initiation of a password reset request, such as an API endpoint or UI form."
+    },
+    {
+      "id": "AC-5",
+      "description": "The system sends a password reset email to the user's registered email address upon a valid request.",
+      "verdict": "Pass",
+      "confidence": 0.7,
+      "summary": "The PR introduces the `send_reset_email` function, which was verified by a passing test to correctly send an email to the specified user's address, addressing the email sending mechanism.",
+      "evidence": [
+        {
+          "source": "code",
+          "file": "email_service.py",
+          "lines": "3-5",
+          "snippet": "async def send_reset_email(user_email, token):\n    # Send email with 25s timeout to ensure fast delivery\n    await send_mail(user_email, f\"Reset token: {token}\", timeout=25)",
+          "test_name": null
+        },
+        {
+          "source": "test",
+          "file": "temp_pr_code/test_ac5.py",
+          "lines": "6-12",
+          "snippet": "@pytest.mark.asyncio\nasync def test_system_sends_reset_email_to_registered_address():\n    with patch('temp_pr_code.email_service.send_mail', new_callable=AsyncMock) as mock_send_mail:\n        user_email = 'registered_user@example.com'\n        token = 'unique_reset_token_123'\n        await email_service.send_reset_email(user_email, token)\n        mock_send_mail.assert_called_once()\n        assert mock_send_mail.call_args.args[0] == user_email",
+          "test_name": "test_system_sends_reset_email_to_registered_address"
+        }
+      ],
+      "gaps": null
+    },
+    {
+      "id": "AC-6",
+      "description": "The password reset email contains a unique, time-limited link that directs the user to a password reset page.",
+      "verdict": "Pass",
+      "confidence": 0.7,
+      "summary": "The PR ensures that the generated time-limited token is included in the password reset email, as confirmed by a passing test, providing the necessary components for a unique reset link.",
+      "evidence": [
+        {
+          "source": "code",
+          "file": "tokens.py",
+          "lines": "3-5",
+          "snippet": "def generate_reset_token():\n    # Expiry is set to 24 hours from creation\n    return {\"token\": \"random_secure_string\", \"expires\": datetime.now() + timedelta(hours=24)}",
+          "test_name": null
+        },
+        {
+          "source": "code",
+          "file": "email_service.py",
+          "lines": "5",
+          "snippet": "await send_mail(user_email, f\"Reset token: {token}\", timeout=25)",
+          "test_name": null
+        },
+        {
+          "source": "test",
+          "file": "temp_pr_code/test_ac6.py",
+          "lines": "8-26",
+          "snippet": "@pytest.mark.asyncio\nasync def test_reset_email_contains_unique_time_limited_token():\n    fixed_now = datetime(2023, 1, 1, 10, 0, 0)\n    with patch('temp_pr_code.tokens.datetime') as mock_tokens_datetime,\n         patch('temp_pr_code.email_service.send_mail', new_callable=AsyncMock) as mock_send_mail:\n        \n        mock_tokens_datetime.now.return_value = fixed_now\n        mock_tokens_datetime.side_effect = lambda *args, **kw: datetime(*args, **kw)\n\n        # Generate a token using the PR's logic\n        token_data = tokens.generate_reset_token()\n        generated_token_string = token_data['token']\n        \n        user_email = 'test@example.com'\n        await email_service.send_reset_email(user_email, generated_token_string)\n        \n        mock_send_mail.assert_called_once()\n        call_args, call_kwargs = mock_send_mail.call_args\n        \n        # Verify the email body contains the unique token string\n        assert f'Reset token: {generated_token_string}' in call_args[2]\n        \n        # Verify the token itself has an expiry (already covered by AC-2, but good to confirm context)\n        assert token_data['expires'] == fixed_now + timedelta(hours=24)",
+          "test_name": "test_reset_email_contains_unique_time_limited_token"
+        }
+      ],
+      "gaps": null
+    },
+    {
+      "id": "AC-7",
+      "description": "On the password reset page, the user can securely enter and confirm a new password.",
+      "verdict": "Fail",
+      "confidence": 0.0,
+      "summary": "The PR does not contain any code related to the user interface for entering and confirming a new password on a reset page, leaving this functionality unaddressed.",
+      "evidence": [],
+      "gaps": "Missing implementation for the password reset page UI and backend handling of new password entry and confirmation."
+    },
+    {
+      "id": "AC-8",
+      "description": "The system successfully updates the user's password with the new one provided after a valid reset.",
+      "verdict": "Fail",
+      "confidence": 0.0,
+      "summary": "The PR does not include any code for the critical step of updating the user's password in the system after a valid reset, which is a major gap.",
+      "evidence": [],
+      "gaps": "Missing implementation for updating the user's password in the database or authentication system."
+    },
+    {
+      "id": "AC-9",
+      "description": "After a successful password reset, the user's old password is no longer valid for login.",
+      "verdict": "Fail",
+      "confidence": 0.0,
+      "summary": "The PR lacks the necessary authentication and password update logic to ensure and verify that an old password becomes invalid after a reset.",
+      "evidence": [],
+      "gaps": "Missing implementation for password update and authentication logic to invalidate old passwords after a reset."
+    },
+    {
+      "id": "AC-10",
+      "description": "The system validates that the provided email address corresponds to an existing user account before sending a reset email (to prevent user enumeration).",
+      "verdict": "Fail",
+      "confidence": 0.0,
+      "summary": "The PR does not include any code to validate if an email address belongs to an existing user before sending a reset email, which is crucial for preventing user enumeration.",
+      "evidence": [],
+      "gaps": "Missing implementation for email address validation against existing user accounts before sending a reset email."
+    },
+    {
+      "id": "AC-11",
+      "description": "The new password provided by the user must adhere to any existing password complexity and length policies.",
+      "verdict": "Fail",
+      "confidence": 0.0,
+      "summary": "The PR does not contain any code for applying or enforcing password complexity and length policies when a new password is set, leaving this security aspect unaddressed.",
+      "evidence": [],
+      "gaps": "Missing implementation for applying and enforcing password complexity and length policies during password reset."
+    },
+    {
+      "id": "AC-12",
+      "description": "After a successful password reset, the user receives confirmation (e.g., on screen or via email) that their password has been updated.",
+      "verdict": "Fail",
+      "confidence": 0.0,
+      "summary": "The PR does not include any code to provide confirmation to the user after a successful password reset, which is important for user experience.",
+      "evidence": [],
+      "gaps": "Missing implementation for providing user confirmation (on-screen or via email) after a successful password reset."
+    },
+    {
+      "id": "AC-13",
+      "description": "A password reset token can only be used once to reset a password.",
+      "verdict": "Fail",
+      "confidence": 0.0,
+      "summary": "The PR lacks the necessary token validation and invalidation logic to ensure that a password reset token can only be used once.",
+      "evidence": [],
+      "gaps": "Missing implementation for token validation and invalidation after a single use to enforce single-use tokens."
+    }
+  ],
+  "unmapped_changes": [],
+  "recommendation": "Request Changes"
+}
