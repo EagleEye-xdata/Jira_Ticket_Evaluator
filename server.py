@@ -23,12 +23,7 @@ class EvalRequest(BaseModel):
     ticket: str
     pr: str
 
-# Serve UI static files
-app.mount("/ui", StaticFiles(directory="ui"), name="ui")
-
-@app.get("/")
-def read_root():
-    return FileResponse("ui/index.html")
+# Static files must be mounted last so they don't override the API routes
 
 @app.post("/api/evaluate")
 def evaluate(req: EvalRequest):
@@ -38,8 +33,12 @@ def evaluate(req: EvalRequest):
         
         logger.info(f"API Request to process Ticket: {req.ticket} and PR: {req.pr}")
         
-        jira_data = fetch_jira_ticket(req.ticket)
-        pr_data = fetch_github_pr(req.pr)
+        # Clean inputs of accidental spaces
+        safe_ticket = req.ticket.strip()
+        safe_pr = req.pr.strip()
+        
+        jira_data = fetch_jira_ticket(safe_ticket)
+        pr_data = fetch_github_pr(safe_pr)
         
         requirements = run_requirements_agent(client, jira_data)
         coverage = run_pr_analysis_agent(client, requirements, pr_data)
@@ -50,6 +49,9 @@ def evaluate(req: EvalRequest):
     except Exception as e:
         logger.error(f"Error during evaluation: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+
+# Mount static files at root
+app.mount("/", StaticFiles(directory="ui", html=True), name="ui")
 
 if __name__ == "__main__":
     uvicorn.run("server:app", host="127.0.0.1", port=8000, reload=True)

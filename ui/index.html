@@ -1,16 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jira Ticket Evaluator Dashboard</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=2">
 </head>
+
 <body>
     <div class="container">
-        <header>
-            <h1>Jira Ticket Evaluator</h1>
-            <p id="overall-status" class="status-badge">Awaiting Input...</p>
+        <header class="glass-header">
+            <div class="header-content">
+                <div class="logo-area">
+                    <div class="logo-icon" ✨</div>
+                        <h1>Jira Ticket Evaluator</h1>
+                    </div>
+                    <p id="overall-status" class="status-badge">Awaiting Input...</p>
+                </div>
         </header>
 
         <section class="input-section">
@@ -49,6 +59,7 @@
             <p id="recommendation-text">N/A</p>
         </section>
     </div>
-    <script src="app.js"></script>
+    <script src="app.js?v=2"></script>
 </body>
+
 </html>

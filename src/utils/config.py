@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 
 def load_environment():
     """Loads environment variables from .env and validates essential keys."""
-    load_dotenv()
+    load_dotenv(override=True)
     
     anthropic_key = os.environ.get("ANTHROPIC_API_KEY")
     if not anthropic_key:
